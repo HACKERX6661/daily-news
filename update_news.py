@@ -43,12 +43,13 @@ def run():
             f = feedparser.parse(url)
             for e in f.entries[:12]: 
                 date = e.get('published', 'Aktuell')
+                item_date_div = '<div class="date" data-i18n="now">Aktuell</div>' if date == 'Aktuell' else f'<div class="date">{date}</div>'
                 title = e.get('title', 'News')
                 link = e.get('link', '#')
                 summary = e.get('description', '')[:180] + "..."
                 news_html += f'''
                 <div class="news-item">
-                    <div class="date">{date}</div>
+                    {item_date_div}
                     <h3><a href="{link}" target="_blank">{title}</a></h3>
                     <p>{summary}</p>
                 </div>'''
@@ -105,10 +106,11 @@ def run():
     <div class="container">
         <header>
             <h1>GRAZ DAILY NEWS</h1>
-            <p style="color: var(--muted);">Dein Fenster zur Steiermark & der Welt</p>
+            <select id="lang" data-i18n-aria="langLabel" aria-label="Sprache" style="margin-top:8px;padding:7px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--text);font:inherit;cursor:pointer"></select>
+            <p style="color: var(--muted);" data-i18n="tagline">Dein Fenster zur Steiermark &amp; der Welt</p>
         </header>
 
-        <div class="weather-bar">
+        <div class="weather-bar" id="weather">
             Graz aktuell: {weather_info}
         </div>
         
@@ -117,9 +119,20 @@ def run():
         </div>
         
         <div class="footer">
-            &copy; 2026 Graz News Hub | 📰 v4.0 | Automatisch aktualisiert
+            &copy; 2026 Graz News Hub | 📰 v4.0 | <span data-i18n="autoUpdated">Automatisch aktualisiert</span>
         </div>
     </div>
+<script src="i18n.js"></script>
+<script>
+  window.__newsOnLang = function () {{
+    var el = document.getElementById("weather");
+    if (!el) return;
+    var raw = el.getAttribute("data-raw");
+    if (!raw) {{ raw = el.textContent.replace(/[ \\t\\r\\n]+/g, " ").trim(); el.setAttribute("data-raw", raw); }}
+    if (window.NEWS_WEATHER) el.textContent = window.NEWS_WEATHER(raw);
+  }};
+  if (window.NEWS_I18N) {{ window.__newsOnLang(); }}
+</script>
 </body>
 </html>'''
 
